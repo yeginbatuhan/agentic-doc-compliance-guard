@@ -1,0 +1,32 @@
+[project]
+name = "compliance-guard"
+version = "0.1.0"
+description = "LangGraph agent that checks Turkish KVKK privacy notices for required elements, verifies every piece of evidence and writes an audit log."
+readme = "README.md"
+authors = [
+    { name = "Batuhan Yegin", email = "almirasoftware@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.170.9",
+    "httpx>=0.29.0",
+    "langgraph>=1.3.6",
+    "langsmith>=0.18.5",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.5",
+    "rapidocr-onnxruntime>=1.4.4",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+compliance-guard = "compliance_guard.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
