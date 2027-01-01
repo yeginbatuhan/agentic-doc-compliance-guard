@@ -213,6 +213,6 @@ def build_graph():
 GRAPH = build_graph()
 
 
-def check_document(text: str = "", image_path: str = "", doc_id: str = "") -> ComplianceState:
+def check_document(text: str = "", image_path: str = "", doc_id: str = "", source: str = "eval") -> ComplianceState:
     return GRAPH.invoke({"text": text, "image_path": image_path, "doc_id": doc_id, "started": time.perf_counter()},
-                        {"run_name": "compliance_check", "metadata": {"doc_id": doc_id}})
+                        {"run_name": "compliance_check", "tags": [source], "metadata": {"doc_id": doc_id, "source": source}})

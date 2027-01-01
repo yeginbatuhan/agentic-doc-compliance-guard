@@ -4,7 +4,9 @@
 
 An agent that checks Turkish privacy notices against KVKK Art. 10 and the Disclosure Communiqué. It searches for each requirement separately, makes a verifier quote every component of the evidence word for word (code checks that the quote exists and passes a rule, e.g. "a real legal basis is named", "at least three rights are listed"), sends rejected requirements back for a second look and writes a PII-masked audit record for every decision. Everything runs locally.
 
-**Explore the results:** [unickai.com/lab/agentic-doc-compliance-guard](https://unickai.com/lab/agentic-doc-compliance-guard/). Every document from the benchmark with the agent's accepted and rejected evidence, the baseline's answer and the audit record, plus an in-browser version of the rule layer.
+**Try it live:** [unickai.com/lab/agentic-doc-compliance-guard](https://unickai.com/lab/agentic-doc-compliance-guard/). Paste a privacy notice or upload a scanned one; it goes to the real LangGraph agent on my machine (local gemma4:12b, OCR for images) and you get each requirement with its accepted and rejected evidence. Each run is traced in LangSmith. The page also lets you browse every benchmark document.
+
+Run the demo API locally: `uv run uvicorn compliance_guard.api:app --port 8122` (`POST /api/check {"text": "..."}`, `POST /api/check-image` multipart).
 
 ![Result card](docs/card.png)
 

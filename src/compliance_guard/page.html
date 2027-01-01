@@ -37,6 +37,9 @@ td.n{text-align:right;white-space:nowrap}
 .doc .s{border-radius:4px;padding:1px 2px}
 .doc .ok{background:#bbf7d0}
 .doc .rej{background:#fecaca;text-decoration:line-through}
+#agentOut .s{display:block;margin:3px 0;padding:2px 6px;border-radius:4px;color:#0b1220}
+#agentOut .ok{background:#bbf7d0}
+#agentOut .rej{background:#fecaca;text-decoration:line-through}
 .doc .sid{color:#888;font-size:11px;margin-right:4px}
 select,textarea,button{font:inherit}
 select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
@@ -47,6 +50,8 @@ select{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;max-height:360px}
 textarea{width:100%;min-height:180px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px}
 button{background:var(--accent);color:#04121c;border:0;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
+.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;display:inline-block}
+button:disabled{opacity:.5}
 ul.limits li{margin-bottom:6px;color:#c9d1dc}
 footer{margin-top:50px;color:var(--muted);font-size:14px}
 </style>
@@ -90,11 +95,11 @@ __OCR__
 </div>
 </div>
 
-<h2 id="dene">Kural katmanını dene</h2>
-<p class="lead">Tarayıcıda sadece ajanın deterministik kısmı çalışır (LLM yok): cümlelere bölme, özel nitelikli veri taraması ve doğrulayıcının kural kontrolleri.
-Kendi aydınlatma metnini yapıştır; hangi şart için kural sinyali bulunduğunu gör. Asıl kararı yerel modelli ajan verir.</p>
-<textarea id="userText" placeholder="Aydınlatma metnini buraya yapıştır…"></textarea>
-<p><button id="runRules">Kural kontrolü</button></p>
+<h2 id="dene">Canlı dene: gerçek ajana gönder</h2>
+<p class="lead">Metni yapıştırın ya da taranmış bir aydınlatma metni görseli yükleyin. Metin bilgisayarımdaki LangGraph ajanına gidiyor (yerel gemma4:12b, görselde OCR); her şart ayrı aranıyor, kanıt doğrulanıyor, reddedilen şart yeniden aranıyor. Her çalıştırma LangSmith'te izleniyor. Bir belge ~10-30 sn sürer. Kişisel veri yapıştırmayın.</p>
+<textarea id="userText" maxlength="8000" placeholder="Aydınlatma metnini buraya yapıştır…"></textarea>
+<p><button id="runAgent">Ajanla denetle</button> <label class="ghost"><input type="file" id="imgFile" accept="image/*" hidden>Görsel yükle</label> <button class="ghost" id="loadSample">Örnek metin</button> <button class="ghost" id="runRules">Sadece kural katmanı (anında)</button> <small id="agentStatus"></small></p>
+<div id="agentOut"></div>
 <div id="ruleOut"></div>
 
 <h2>Sınırlar</h2>
@@ -182,6 +187,46 @@ document.getElementById('runRules').addEventListener('click', () => {
       `<td class="reason">${esc((hits.find(h => h.s) || {}).s || '')}</td></tr>`;
   });
   document.getElementById('ruleOut').innerHTML = html + '</tbody></table>';
+});
+const API = location.hostname.endsWith('unickai.com') ? '/lab/agentic-doc-compliance-guard/api' : 'https://unickai.com/lab/agentic-doc-compliance-guard/api';
+document.getElementById('loadSample').addEventListener('click', () => {
+  document.getElementById('userText').value = ROWS[+select.value].sentences.join(' ');
+});
+function agentView(d) {
+  let html = `<p>Karar: <b>${d.verdict === 'uyumlu' ? '<span class="tag t-yes">uyumlu</span>' : '<span class="tag t-no">eksik</span>'}</b> · ${d.sentences} cümle · ${d.llm_calls} LLM çağrısı · ${d.retries} yeniden deneme · ${d.seconds} sn` +
+    `${d.special_data_terms.length ? ' · özel nitelikli veri: ' + esc(d.special_data_terms.join(', ')) : ''}</p>` +
+    '<table><thead><tr><th>Şart</th><th>Ajan</th><th>Kanıt / gerekçe</th></tr></thead><tbody>';
+  REQS.forEach(req => {
+    const r = d.requirements[req.key];
+    if (!r) return;
+    html += `<tr><td>${req.title}</td><td>${LABEL(r.present)}${r.attempts > 1 ? '<div class="reason">2. deneme</div>' : ''}</td><td>` +
+      r.evidence.map(e => `<div class="s ok">${esc(e)}</div>`).join('') +
+      r.rejected.map(e => `<div class="s rej">${esc(e)}</div>`).join('') +
+      `<div class="reason">${esc(r.reason || '')}</div></td></tr>`;
+  });
+  return html + '</tbody></table>';
+}
+async function callAgent(request) {
+  const btn = document.getElementById('runAgent'), st = document.getElementById('agentStatus');
+  btn.disabled = true; st.textContent = 'ajan çalışıyor…'; document.getElementById('agentOut').innerHTML = ''; document.getElementById('ruleOut').innerHTML = '';
+  try {
+    const r = await fetch(API + request.path, request.init);
+    const d = await r.json();
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : r.status);
+    document.getElementById('agentOut').innerHTML = agentView(d); st.textContent = '';
+  } catch (e) { st.textContent = 'Ajan şu an cevap vermiyor (' + e.message + '). Birazdan tekrar deneyin.'; }
+  btn.disabled = false;
+}
+document.getElementById('runAgent').addEventListener('click', () => {
+  const text = document.getElementById('userText').value.trim();
+  if (text.length < 40) { document.getElementById('agentStatus').textContent = 'En az birkaç cümle yapıştırın.'; return; }
+  callAgent({path: '/check', init: {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text})}});
+});
+document.getElementById('imgFile').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const form = new FormData(); form.append('file', file);
+  callAgent({path: '/check-image', init: {method: 'POST', body: form}});
+  e.target.value = '';
 });
 </script>
 </body>
