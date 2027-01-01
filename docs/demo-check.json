@@ -1,0 +1,39 @@
+[
+ {
+  "name": "KLI-02 (3 eksik)",
+  "endpoint": "check",
+  "json": {
+   "text": "Hasta Aydınlatma Metni\n\nÇınaraltı Fizik Tedavi Merkezi Ltd. Şti. (\"Şirket\") olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu (\"KVKK\") kapsamında veri sorumlusu sıfatıyla sizi bilgilendirmek isteriz. Şirket adresi: Atatürk Cad. No:132, İstanbul; MERSİS no: 0587752672049554.\n\nVerileriniz yalnızca ihtiyaç duyulduğu ölçüde ve hukuka uygun amaçlarla kullanılır.\n\nMuayene sırasında teşhis, tedavi ve reçete bilgileriniz kayıt altına alınır. Sağlık verilerinizin gizliliği bizim için çok önemlidir.\n\nKişisel verileriniz yukarıdaki amaçlarla sınırlı olarak Sosyal Güvenlik Kurumuna, anlaşmalı özel sigorta şirketlerine, laboratuvar hizmeti aldığımız iş ortaklarına ve Sağlık Bakanlığına aktarılabilir.\n\nŞifreler ve ödeme bilgileri gibi kritik veriler şifreleme yöntemleriyle korunmakta, sunucularımız güvenlik duvarı arkasında barındırılmaktadır.\n\nKişisel veri ihlali yaşanması halinde durum en kısa sürede ilgili kişilere bildirilir.\n\nBu aydınlatma metni, 6698 sayılı Kanun ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ dikkate alınarak hazırlanmıştır.\n\nKimlik, iletişim, müşteri işlem ve finans bilgileriniz bu metin kapsamında işlenen veri kategorileri arasındadır.\n\nVerileriniz kayıt masası, web sitesindeki randevu formu ve telefon üzerinden, otomatik ve kısmen otomatik yollarla tarafımıza ulaşmaktadır.\n\nKVKK'nın 11. maddesi uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, eksik veya yanlış işlenmişse düzeltilmesini, silinmesini veya yok edilmesini isteme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Taleplerinizi kvkk@naralt.com.tr adresine veya şirket adresimize yazılı olarak iletebilirsiniz.\n\nWeb sitemizde başka sitelere verilen bağlantıların gizlilik uygulamalarından ilgili siteler sorumludur.\n\nVeri sorumlusu; kişisel verilerin işleme amaçlarını ve vasıtalarını belirleyen, veri kayıt sisteminin kurulmasından ve yönetilmesinden sorumlu olan gerçek veya tüzel kişiyi ifade eder.\n\nErişim yetkileri görev tanımlarına göre sınırlandırılmakta, yetkisiz erişim girişimleri kayıt altına alınmakta ve düzenli olarak incelenmektedir.\n\nHizmetlerimiz 18 yaşından küçük kişilere yönelik değildir.\n\nVerilerinizin doğru ve güncel olması için bilgilerinizde bir değişiklik olduğunda bizi bilgilendirmenizi rica ederiz.\n\nWeb sitemizde yalnızca zorunlu çerezler kullanılmaktadır. Çerez tercihlerinizi tarayıcı ayarlarınızdan değiştirebilirsiniz.\n\nKampanya duyurularını almak istemiyorsanız bildirim ayarlarınızdan kapatabilirsiniz."
+  },
+  "expect": [
+   {
+    "path": "requirements.veri_sorumlusu.present",
+    "equals": true
+   },
+   {
+    "path": "requirements.amac.present",
+    "equals": false
+   },
+   {
+    "path": "requirements.aktarim.present",
+    "equals": true
+   },
+   {
+    "path": "requirements.yontem_sebep.present",
+    "equals": false
+   },
+   {
+    "path": "requirements.haklar.present",
+    "equals": true
+   },
+   {
+    "path": "requirements.ozel_nitelikli.present",
+    "equals": false
+   },
+   {
+    "path": "verdict",
+    "equals": "eksik"
+   }
+  ]
+ }
+]
