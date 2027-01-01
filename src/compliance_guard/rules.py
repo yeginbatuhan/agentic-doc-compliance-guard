@@ -88,7 +88,7 @@ PII_PATTERNS = [
     (re.compile(r"\b[1-9]\d{10}\b"), "[TCKN]"),
     (re.compile(r"\bTR\d{2}(?:\s?\d{4}){5}\s?\d{2}\b", re.I), "[IBAN]"),
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "[EPOSTA]"),
-    (re.compile(r"(?:\+90\s?|0)?\(?5\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}"), "[TELEFON]"),
+    (re.compile(r"(?<![\d+])(?:\+90\s?|0)?\(?5\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)"), "[TELEFON]"),
 ]
 
 

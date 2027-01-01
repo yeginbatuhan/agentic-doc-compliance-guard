@@ -104,3 +104,10 @@ def test_quote_check_tolerates_lost_diacritics():
 
 def test_ocr_dropped_letter_is_not_special_data():
     assert special_data_terms("Mavi Koy Turizm A.S. irket adresi") == []
+
+
+def test_mask_pii_keeps_long_registry_numbers():
+    from compliance_guard.rules import mask_pii
+
+    assert mask_pii("MERSİS no: 0587752672049554") == "MERSİS no: 0587752672049554"
+    assert mask_pii("tel 0532 123 45 67.") == "tel [TELEFON]."
